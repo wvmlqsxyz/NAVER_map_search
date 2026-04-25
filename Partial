@@ -1,0 +1,26 @@
+def get_naver_store_info(query, client_id, client_secret):
+    url = "https://openapi.naver.com/v1/search/local.json"
+    headers = {
+        "X-Naver-Client-Id": client_id,
+        "X-Naver-Client-Secret": client_secret
+    }
+    # 정확도를 위해 검색 결과 중 가장 상위 1개만 가져옵니다.
+    params = {"query": query, "display": 1}
+    
+    try:
+        res = requests.get(url, headers=headers, params=params)
+        if res.status_code == 200:
+            items = res.json().get('items')
+            if items:
+                # 주소에 포함된 <b> 태그 등을 제거합니다.
+                address = re.sub('<[^>]*>', '', items[0]['address'])
+                telephone = items[0]['telephone']
+                return address, telephone
+        elif res.status_code == 401:
+            print("❗ API 키가 잘못되었습니다. 'naver_config.json'을 삭제하고 다시 실행하세요.")
+        else:
+            print(f"❗ 에러 발생 (코드: {res.status_code})")
+    except Exception as e:
+        print(f"❗ 네트워크 오류 발생: {e}")
+    
+    return "검색 결과 없음", "검색 결과 없음"
